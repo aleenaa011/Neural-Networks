@@ -1,0 +1,86 @@
+from collections import Counter
+import numpy as np
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+import os
+
+from sklearn.neural_network import MLPClassifier
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score
+
+def load_data():
+!wget -q --show-progress -O cifar_data https://storage.googleapis.com/inspirit-ai-data-bucket-1/Data/AI%20Scholars/Sessions%201%20-%205/Session%204%20_%205%20-%20Neural%20Networks%20_%20CNN/dogs_v_roads
+
+import pickle
+data_dict = pickle.load(open( "cifar_data", "rb" ));
+
+data = data_dict['data']
+labels = data_dict['labels']
+
+return data, labels
+
+data, labels = load_data()
+
+
+def plot_one_image(data, labels, img_idx):
+img = data[img_idx, :].reshape([32,32,3]).copy()
+label = labels[img_idx]
+
+fig, ax = plt.subplots(1,1)
+img = ax.imshow(img.astype('uint8'), extent=[-1,1,-1,1])
+
+x_label_list = [0, 8, 16, 24, 32]
+y_label_list = [0, 8, 16, 24, 32]
+
+ax.set_xticks([-1, -0.5, 0, 0.5, 1])
+ax.set_yticks([-1, -0.5, 0, 0.5, 1])
+
+ax.set_xticklabels(x_label_list)
+ax.set_yticklabels(y_label_list)
+
+ax.set_title(f'Image: {img_idx} | Label: {label}')
+
+display(fig)
+plt.close(fig)
+plot_one_image(data, labels, 700)
+print(len(data))
+Print(Counter(labels)) 
+for i in range(5):
+plot_one_image(data, labels, i)
+print('One image looks like:', data[0])
+
+
+print('Data shape:', data.shape)
+Print('Data:\n', data) 
+
+
+X_train, X_test, y_train, y_test = train_test_split(data, labels, test_size=0.2, random_state=1)
+
+
+from sklearn.metrics import accuracy_score, confusion_matrix, ConfusionMatrixDisplay
+
+cnf_matrix = confusion_matrix(y_test, y_pred, labels=['dog', 'road'])
+disp = ConfusionMatrixDisplay(confusion_matrix=cnf_matrix,
+display_labels=['dog', 'road'])
+disp.plot(cmap='Blues')
+
+
+for i in range(30):
+i = i+1
+knn_model = KNeighborsClassifier(n_neighbors=i)
+knn_model.fit(X_train, y_train)
+y_pred = knn_model.predict(X_test)
+print(accuracy_score(y_pred, y_test)*100)
+
+
+cnn = CNNClassifier(num_epochs=2)
+cnn.fit(X_train, y_train_onehot)
+y_pred = cnn.predict(X_test)
+print(accuracy_score(y_pred, y_test_onehot)*100)
+
+
+cnn_model = CNNClassifier(num_epochs=3)
+history = cnn_model.fit(X_train, y_train_onehot, validation_data=(X_test, y_test_onehot))
+plot_acc(history)
